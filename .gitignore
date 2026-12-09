@@ -1,0 +1,9 @@
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+.DS_Store
+src-tauri/windows/associations.nsh
+src-tauri/windows/thumbnail-provider.dll
+test-results/
+playwright-report/

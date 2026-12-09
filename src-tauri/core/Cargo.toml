@@ -1,0 +1,16 @@
+[package]
+name = "pickframe-core"
+version = "0.2.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1"
+blake3 = "1"
+chrono = { version = "0.4", default-features = false, features = ["std"] }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "tiff", "gif", "bmp", "ico", "tga", "pnm", "qoi"] }
+kamadak-exif = "0.6"
+rawler = "0.8"
+rusqlite = { version = "0.37", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+tempfile = "3"
+walkdir = "2"

@@ -1,0 +1,10 @@
+jpeg jpg jpeg jpe jfif
+png png apng
+webp webp
+tiff tif tiff
+gif gif
+bmp bmp
+ico ico
+tga tga
+pnm pnm pbm pgm ppm pam
+qoi qoi

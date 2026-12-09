@@ -1,0 +1,80 @@
+name: Windows release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    permissions:
+      contents: write
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/src-tauri/target
+      WINDOWS_TARGET: x86_64-pc-windows-msvc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Check release version
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $tauriVersion = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          if ($version -notmatch '^\d+\.\d+\.\d+$' -or $tauriVersion -cne $version -or $env:GITHUB_REF_NAME -cne "v$version") {
+            throw "Release tag $env:GITHUB_REF_NAME must match package.json and tauri.conf.json (v$version)."
+          }
+
+      - name: Install build dependencies
+        run: |
+          rustup toolchain install stable --profile minimal --target $env:WINDOWS_TARGET
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          rustup default stable
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm ci
+
+      - name: Test the Rust core
+        run: cargo test --locked --manifest-path src-tauri/Cargo.toml -p pickframe-core
+
+      - name: Test the interface
+        run: |
+          npx playwright install chromium
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run test:ui
+
+      - name: Build Windows installer
+        run: npm run tauri -- build --target $env:WINDOWS_TARGET --bundles nsis --ci --no-sign -- --locked
+
+      - name: Publish installer to GitHub Releases
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $version = $tag.Substring(1)
+          $name = "PickFrame_${version}_x64-setup.exe"
+          $installer = Join-Path $env:CARGO_TARGET_DIR "$env:WINDOWS_TARGET/release/bundle/nsis/$name"
+          if (-not (Test-Path -LiteralPath $installer -PathType Leaf)) {
+            throw "Installer was not built at $installer."
+          }
+
+          gh release view "$tag" --json tagName 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload "$tag" "$installer" --clobber
+          } else {
+            gh release create "$tag" "$installer" --verify-tag --title "PickFrame $version" --generate-notes --latest
+          }
+          exit $LASTEXITCODE

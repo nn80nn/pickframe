@@ -1,0 +1,20 @@
+[package]
+name = "pickframe-thumbnail"
+version = "0.2.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib"]
+
+[build-dependencies]
+static_vcruntime = "3"
+
+[target.'cfg(windows)'.dependencies]
+pickframe-core = { path = "../core" }
+windows = { version = "0.62", features = [
+  "Win32_Foundation",
+  "Win32_Graphics_Gdi",
+  "Win32_System_Com",
+  "Win32_UI_Shell_PropertiesSystem",
+] }
+windows-core = "0.62"

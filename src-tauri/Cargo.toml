@@ -1,0 +1,21 @@
+[workspace]
+members = ["core", "thumbnail-provider"]
+resolver = "3"
+
+[package]
+name = "pickframe"
+version = "0.6.0"
+edition = "2024"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+pickframe-core = { path = "core" }
+tauri = { version = "2", features = ["protocol-asset"] }
+tauri-plugin-dialog = "2"
+tokio = { version = "1", features = ["sync"] }
+serde = { version = "1", features = ["derive"] }
+
+[profile.dev.package.rawler]
+opt-level = 2
