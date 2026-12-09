@@ -1,6 +1,6 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { copyFileSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const target = process.env.TAURI_ENV_TARGET_TRIPLE;
@@ -32,6 +32,7 @@ const raw = readFileSync(join(tauri, "core", "raw-extensions.txt"), "utf8").trim
 const raster = readFileSync(join(tauri, "core", "raster-formats.txt"), "utf8").trim().split(/\r?\n/)
   .flatMap((line) => line.trim().split(/\s+/).slice(1));
 const associations = [
+  '!define PICKFRAME_THUMBNAIL_DLL "${__FILEDIR__}' + sep + 'thumbnail-provider.dll"',
   "!macro PickFrameFileTypes ACTION",
   ...raster.map((ext) => `  !insertmacro ${"$"}{ACTION} "${ext}" "raster"`),
   ...raw.map((ext) => `  !insertmacro ${"$"}{ACTION} "${ext}" "raw"`),

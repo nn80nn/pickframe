@@ -80,7 +80,7 @@ Microsoft Photos may show an embedded preview or render the RAW with its own dec
 
 ## Publish a release
 
-Push a version tag such as `v0.6.0` that matches the versions in `package.json` and `src-tauri/tauri.conf.json`. GitHub Actions runs the tests, builds the Windows x64 NSIS installer, and attaches it to the GitHub release. Rerunning the workflow replaces the installer for the same tag.
+Push a version tag such as `v0.6.1` that matches the versions in `package.json` and `src-tauri/tauri.conf.json`. GitHub Actions runs the tests, builds the Windows x64 NSIS installer, and attaches it to the GitHub release. Rerunning the workflow replaces the installer for the same tag.
 
 ## Run tests
 

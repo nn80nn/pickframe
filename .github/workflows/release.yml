@@ -21,10 +21,10 @@ jobs:
       CARGO_TARGET_DIR: ${{ github.workspace }}/src-tauri/target
       WINDOWS_TARGET: x86_64-pc-windows-msvc
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '22'
           cache: npm
@@ -55,8 +55,20 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           npm run test:ui
 
-      - name: Build Windows installer
-        run: npm run tauri -- build --target $env:WINDOWS_TARGET --bundles nsis --ci --no-sign -- --locked
+      - name: Compile the Windows app
+        run: npm run tauri -- build --target $env:WINDOWS_TARGET --no-bundle --ci -- --locked
+
+      - name: Package the Windows installer
+        shell: pwsh
+        run: |
+          $log = Join-Path $env:RUNNER_TEMP 'pickframe-bundle.log'
+          npm run tauri -- bundle --target $env:WINDOWS_TARGET --ci --no-sign 2>&1 | Tee-Object -FilePath $log
+          $code = $LASTEXITCODE
+          if ($code -ne 0) {
+            $tail = (Get-Content -LiteralPath $log -Tail 30) -join '%0A'
+            Write-Output "::error::$tail"
+          }
+          exit $code
 
       - name: Publish installer to GitHub Releases
         shell: pwsh

@@ -1,4 +1,5 @@
-!include "${TAURIDIR}/windows/associations.nsh"
+!addincludedir "${__FILEDIR__}"
+!include "associations.nsh"
 !define PICKFRAME_PHOTO_CLASS "PickFrame.Photo"
 !define PICKFRAME_CAPABILITIES "Software\PickFrame\Capabilities"
 !define PICKFRAME_THUMB "{A0262338-B8D9-4F45-A008-FE3F3AF38350}"
@@ -51,7 +52,7 @@
   SetOutPath "$INSTDIR"
   ; An isolated thumbnail host may still be holding the same DLL during a reinstall.
   SetOverwrite try
-  File "/oname=pickframe-thumbnail-${VERSION}.dll" "${TAURIDIR}/windows/thumbnail-provider.dll"
+  File "/oname=pickframe-thumbnail-${VERSION}.dll" "${PICKFRAME_THUMBNAIL_DLL}"
   SetOverwrite on
   WriteRegStr SHCTX "Software\Classes\CLSID\${PICKFRAME_THUMB}" "" "PickFrame RAW Thumbnail Provider"
   WriteRegStr SHCTX "Software\Classes\CLSID\${PICKFRAME_THUMB}\InprocServer32" "" "$INSTDIR\pickframe-thumbnail-${VERSION}.dll"
